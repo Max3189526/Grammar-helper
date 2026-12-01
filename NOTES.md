@@ -28,6 +28,7 @@ OpenAI model with “luna” in its name: gpt-5.6-luna
 - The Vercel deployment shape is ready; the local server remains available with `npm start`.
 - The AI key comes from the server-only `getKey()` helper, which asks MindDo for a temporary key and refreshes it when it expires or OpenAI rejects it.
 - Same-pattern example sentences were tested successfully with a live AI response.
+- Kind feedback on a completed practice sentence was tested successfully with a live AI response.
 
 ## What’s next
 - Test the four MVP features with student examples.
