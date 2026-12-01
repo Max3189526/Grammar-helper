@@ -10,7 +10,7 @@ async function requestOpenAI({ apiKey, model, sentence }) {
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, instructions: SYSTEM_INSTRUCTIONS, input: sentence, temperature: 0.3 })
+    body: JSON.stringify({ model, instructions: SYSTEM_INSTRUCTIONS, input: sentence })
   });
   if (!response.ok) {
     const error = new Error('OpenAI could not answer this request.');
@@ -19,8 +19,13 @@ async function requestOpenAI({ apiKey, model, sentence }) {
     throw error;
   }
   const data = await response.json();
-  if (!data.output_text) { const error = new Error('OpenAI returned no answer.'); error.fix = 'Try the request again later.'; throw error; }
-  return data.output_text;
+  const answer = data.output_text || (data.output || [])
+    .flatMap(item => item.content || [])
+    .filter(item => item.type === 'output_text')
+    .map(item => item.text)
+    .join('\n');
+  if (!answer) { const error = new Error('OpenAI returned no answer.'); error.fix = 'Try the request again later.'; throw error; }
+  return answer;
 }
 
 module.exports = { requestOpenAI };
